@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control Tower — Drift Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<!-- BACKEND SEAM: if results.js exists it sets window.RESULTS and overrides the demo DATA below.
+     Backend writes results.js; UI needs no server, no fetch, no CORS. Falls back to inline DATA. -->
+<script src="results.js" onerror="void 0"></script>
+<style>
+/* ============================================================
+   DESIGN TOKENS — GrowthX (Dodger Blue #3096FF / Cod Gray #060606)
+   Everything is built from these. Change a token, not a value.
+   ============================================================ */
+:root{
+  --gx-blue:#3096FF; --gx-ink:#060606;
+  --bg:#060606; --surface:#0F0F13; --surface-2:#16161C; --surface-3:#1E1E26;
+  --border:rgba(255,255,255,.07); --border-2:rgba(255,255,255,.13);
+  --tx:#F7F8FA; --tx-dim:rgba(247,248,250,.58); --tx-faint:rgba(247,248,250,.32);
+  --accent:var(--gx-blue); --accent-soft:rgba(48,150,255,.13); --accent-line:rgba(48,150,255,.42);
+  --good:#43D17F; --good-soft:rgba(67,209,127,.11);
+  --warn:#F2B44C; --bad:#FF6B6B; --bad-soft:rgba(255,107,107,.11); --bad-line:rgba(255,107,107,.28);
+  --f-display:"Space Grotesk",system-ui,sans-serif;
+  --f-body:"Inter",system-ui,sans-serif;
+  --f-mono:"Geist Mono",ui-monospace,monospace;
+  --m-fast:120ms; --m-base:160ms; --ease:cubic-bezier(.22,.61,.36,1);
+  --r:16px; --r-sm:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:
+    radial-gradient(1000px 560px at 82% -10%, rgba(48,150,255,.10), transparent 58%),
+    radial-gradient(680px 480px at -5% 108%, rgba(48,150,255,.045), transparent 55%),
+    var(--bg);
+  color:var(--tx); font-family:var(--f-body); -webkit-font-smoothing:antialiased; line-height:1.5;
+  display:flex; align-items:center; justify-content:center; min-height:100%; padding:40px;
+}
+.app{width:100%; max-width:680px}
+.head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:26px}
+.brand{display:flex;align-items:center;gap:11px}
+.dot{width:26px;height:26px;border-radius:8px;background:linear-gradient(140deg,var(--gx-blue),#0a5fd0);position:relative;flex:none}
+.dot::after{content:"";position:absolute;inset:7px 7px auto 7px;height:2.5px;border-radius:2px;background:#fff;box-shadow:0 5px 0 rgba(255,255,255,.8),0 10px 0 rgba(255,255,255,.5)}
+.wordmark{font-family:var(--f-display);font-size:15px;font-weight:600;letter-spacing:-.01em}
+.tagline{font-size:12.5px;color:var(--tx-faint);margin-top:1px}
+.hermes{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:500;color:var(--tx-dim);border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:6px 11px;font-family:var(--f-mono)}
+.hermes .live{width:6px;height:6px;border-radius:50%;background:var(--good);animation:pulse 2.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(67,209,127,.45)}70%{box-shadow:0 0 0 7px rgba(67,209,127,0)}100%{box-shadow:0 0 0 0 rgba(67,209,127,0)}}
+.scale{font-size:13px;color:var(--tx-dim);margin-bottom:14px}
+.scale b{color:var(--tx);font-weight:600}.scale .sep{color:var(--tx-faint)}.scale .drift{color:var(--bad);font-weight:600}
+.hero{background:linear-gradient(180deg,var(--surface),rgba(15,15,19,.35));border:1px solid var(--border);border-radius:var(--r);padding:26px 28px 22px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--bad),transparent 70%)}
+.hrow{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.badge{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--bad);background:var(--bad-soft);border:1px solid var(--bad-line);border-radius:999px;padding:5px 12px}
+.badge .bd{width:6px;height:6px;border-radius:50%;background:var(--bad)}
+.risk{text-align:right}.risk .rn{font-family:var(--f-display);font-size:22px;font-weight:700;letter-spacing:-.02em;color:var(--tx)}.risk .rl{font-size:11px;color:var(--tx-faint);margin-top:1px}
+.receipt{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch;margin-bottom:16px}
+.card{border:1px solid var(--border);border-radius:var(--r-sm);padding:16px 18px;background:var(--surface-2)}
+.card.bad{border-color:var(--bad-line);background:var(--bad-soft)}
+.card.good{border-color:rgba(67,209,127,.24);background:var(--good-soft)}
+.card .cl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:9px}
+.card.bad .cl{color:var(--bad)}.card.good .cl{color:var(--good)}
+.card .cv{font-family:var(--f-display);font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.card.bad .cv{color:#ffdada}.card.good .cv{color:#c8f4dc}
+.vs{display:flex;align-items:center;justify-content:center;color:var(--tx-faint);font-family:var(--f-mono);font-size:12px}
+.grounding{font-size:13.5px;color:var(--tx-dim);line-height:1.6;padding:12px 15px;background:var(--surface);border-radius:var(--r-sm);border:1px solid var(--border);margin-bottom:20px}
+.grounding .lbl{color:var(--tx-faint);font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-right:8px}
+.grounding mark{background:rgba(255,107,107,.22);color:#ffd7d7;padding:0 3px;border-radius:3px;font-weight:500}
+.act{display:flex;align-items:center;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:9px;font-size:14px;font-weight:600;border-radius:var(--r-sm);padding:11px 16px;cursor:pointer;border:1px solid var(--border);background:var(--surface-2);color:var(--tx-dim);transition:border-color var(--m-fast),color var(--m-fast),background var(--m-fast)}
+.btn:hover{border-color:var(--border-2);color:var(--tx)}
+.btn.primary{background:var(--accent-soft);border-color:var(--accent-line);color:var(--tx)}
+.btn.primary:hover{background:rgba(48,150,255,.2)}
+.k{font-family:var(--f-mono);font-size:11px;color:var(--tx);background:rgba(255,255,255,.06);border:1px solid var(--border-2);border-radius:5px;padding:2px 6px;min-width:19px;text-align:center}
+.btn.primary .k{background:rgba(48,150,255,.22);border-color:var(--accent-line)}
+.act .spacer{flex:1}.link{font-size:13px;color:var(--tx-dim);cursor:pointer;display:inline-flex;align-items:center;gap:6px}.link:hover{color:var(--accent)}.link .k{color:var(--tx-dim)}
+.cred{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:16px}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--tx-dim);border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:6px 10px}
+.pill svg{width:13px;height:13px;flex:none}.pill .em{color:var(--good)}.pill.rule .em{color:var(--accent)}
+.cred .spacer{flex:1}.foot-keys{display:flex;gap:7px}
+.chipk{font-family:var(--f-mono);font-size:11px;color:var(--tx-dim);border:1px solid var(--border);border-radius:7px;padding:6px 9px;cursor:pointer}.chipk:hover{border-color:var(--border-2);color:var(--tx)}
+.drawer{max-height:0;opacity:0;overflow:hidden;transition:max-height 260ms var(--ease),opacity var(--m-base)}
+.drawer.on{max-height:420px;opacity:1;margin-top:10px}
+.proof{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:16px 18px}
+.proof h5{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--tx-faint);margin-bottom:12px;font-weight:600}
+.hashes{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.hh{display:flex;align-items:center;gap:10px;font-family:var(--f-mono);font-size:12.5px;color:var(--tx-dim)}.hh .ck{color:var(--good)}.hh b{color:var(--tx)}
+.pins{display:flex;flex-wrap:wrap;gap:6px}.pin{font-family:var(--f-mono);font-size:11px;color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:6px;padding:3px 8px}
+.toast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,18px);opacity:0;pointer-events:none;background:var(--surface-3);border:1px solid var(--border-2);border-radius:10px;padding:11px 16px;font-size:13.5px;color:var(--tx);display:flex;align-items:center;gap:10px;box-shadow:0 20px 50px -16px rgba(0,0,0,.7);transition:opacity var(--m-base),transform var(--m-base) var(--ease);z-index:50}
+.toast.on{opacity:1;transform:translate(-50%,0)}.toast .tk{font-family:var(--f-mono);font-size:11px;color:var(--tx-dim);border:1px solid var(--border);border-radius:5px;padding:2px 6px}.toast .cron{color:var(--accent)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="head">
+    <div class="brand"><div class="dot"></div>
+      <div><div class="wordmark">Control Tower</div><div class="tagline">Your contractor sources leads. You own the message. This watches the seam.</div></div>
+    </div>
+    <div class="hermes" id="hermes"><span class="live"></span> Hermes · cron armed</div>
+  </div>
+
+  <div class="scale" id="scale"></div>
+
+  <div class="hero" id="hero">
+    <div class="hrow">
+      <div class="badge" id="badge"><span class="bd"></span> <span id="badge-tx"></span></div>
+      <div class="risk"><div class="rn" id="risk">$0</div><div class="rl">committed spend it was about to ride</div></div>
+    </div>
+    <div class="receipt" id="receipt">
+      <div class="card bad"><div class="cl">Contractor shipped</div><div class="cv" id="rc-contractor"></div></div>
+      <div class="vs">vs</div>
+      <div class="card good"><div class="cl">You approved</div><div class="cv" id="rc-approved"></div></div>
+    </div>
+    <div class="grounding" id="grounding"></div>
+    <div class="act">
+      <div class="btn primary" data-act="execute"><span class="k">E</span> <span id="exec-label">Return to contractor</span></div>
+      <div class="btn" data-act="approve"><span class="k">X</span> Approve anyway</div>
+      <div class="spacer"></div>
+      <div class="link" data-act="proof">how it was caught <span class="k">P</span></div>
+    </div>
+    <div class="drawer" id="drawer"><div class="proof">
+      <h5>Why you can trust the flag</h5>
+      <div class="hashes" id="hashes"></div>
+      <div class="pins" id="pins"></div>
+    </div></div>
+  </div>
+
+  <div class="cred" id="cred">
+    <div class="pill rule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="em"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Caught by a rule-based check — <b style="color:var(--tx);font-weight:600">can't drift</b></div>
+    <div class="pill"><span class="em">✓</span> <span id="cred-reps"></span></div>
+    <div class="pill"><span class="em">✓</span> <span id="cred-clean"></span></div>
+    <div class="spacer"></div>
+    <div class="foot-keys"><span class="chipk" data-act="palette">⌘K</span><span class="chipk" data-act="help">?</span></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   DEMO DATA — the contract (see results.json). Backend overrides
+   this by shipping results.js:  window.RESULTS = { ...same shape... }
+   ============================================================ */
+const DATA = {
+  deliverable:{name:"Q3 webinar landing page",source:"Meridian B2B",week:27,total_assets:38,drifted:1},
+  decision:"return_to_contractor", verdict:"Off-message · caught pre-launch",
+  spend_at_risk_usd:180000,
+  receipt:{contractor_claim:'"9-nines uptime"',approved_claim:'"six-nines availability"',pillar:"Reliability",
+    sentence:'"…the only platform delivering 9-nines uptime for regulated data centers."', highlight:"9-nines uptime"},
+  determinism:{reps:5,hash:"a1f3…9c2e",identical:true,
+    pinned:["rule-based lookup","temp 0","seed 7","model pinned","framework v4"]},
+  scorecard:{recall:"3/3",precision:"1/1 borderline",false_alarms:0,clean_assets:37}
+};
+
+(function(){
+  const d = window.RESULTS || DATA;
+  const $=id=>document.getElementById(id);
+  const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+  // ---- render from contract ----
+  function render(d){
+    $('scale').innerHTML=`<b>Week ${d.deliverable.week}</b> <span class="sep">·</span> ${d.deliverable.total_assets} assets shipped by ${esc(d.deliverable.source)} <span class="sep">·</span> <span class="drift">${d.deliverable.drifted} drifted from your framework</span>`;
+    $('badge-tx').textContent=d.verdict;
+    $('rc-contractor').textContent=d.receipt.contractor_claim;
+    $('rc-approved').textContent=d.receipt.approved_claim;
+    const sent=esc(d.receipt.sentence).replace(esc(d.receipt.highlight),`<mark>${esc(d.receipt.highlight)}</mark>`);
+    $('grounding').innerHTML=`<span class="lbl">${esc(d.deliverable.name)}</span>${sent}`;
+    $('cred-reps').textContent=`same verdict ×${d.determinism.reps}, pinned`;
+    $('cred-clean').textContent=`${d.scorecard.false_alarms} false alarms on ${d.scorecard.clean_assets} clean assets`;
+    $('hashes').innerHTML=Array.from({length:Math.min(d.determinism.reps,4)},(_,i)=>
+      `<div class="hh"><span class="ck">✓</span> run ${i+1} · <b>${esc(d.determinism.hash)}</b>${i===3?` — <span style="color:var(--good)">0 drift</span>`:''}</div>`).join('');
+    $('pins').innerHTML=d.determinism.pinned.map(p=>`<span class="pin">${esc(p)}</span>`).join('');
+    $('risk').textContent='$'+Math.round(d.spend_at_risk_usd/1000)+'K';   // final value (no-GSAP fallback)
+    if(d.decision==='approve') $('exec-label').textContent='Approve & publish';
+  }
+  render(d);
+
+  // ---- interactions ----
+  const toast=m=>{const t=$('toast');t.innerHTML=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600)};
+  const proof=()=>$('drawer').classList.toggle('on');
+  const execute=()=>{$('hero').style.boxShadow='0 0 0 1px var(--accent-line),0 0 50px -14px rgba(48,150,255,.5)';toast('<span style="color:var(--good)">✓</span> Returned to contractor · <span class="tk">undo ⌘Z</span>')};
+  const approve=()=>toast('Approved anyway · logged with your override');
+  const keysHelp=()=>toast('E return · X approve · P proof · ⌘K palette');
+  document.querySelectorAll('[data-act]').forEach(el=>el.addEventListener('click',()=>({execute,approve,proof,palette:()=>toast('⌘K · command palette (stub)'),help:keysHelp})[el.dataset.act]?.()));
+  document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey)return;({e:execute,x:approve,p:proof,'?':keysHelp})[e.key.toLowerCase()]?.()});
+
+  // ---- AI-magic assemble ----
+  window.addEventListener('load',()=>{
+    if(!window.gsap)return;
+    gsap.set('.scale,.act,.cred,.grounding,.badge,.risk',{opacity:0}); $('risk').textContent='$0';
+    gsap.set('.hero',{opacity:0,y:12}); gsap.set('.receipt .card',{opacity:0,y:10,filter:'blur(6px)'});
+    const tl=gsap.timeline({defaults:{ease:'power2.out'}});
+    tl.to('.scale',{opacity:1,duration:.35})
+      .to('.hero',{opacity:1,y:0,duration:.35},'-=.1')
+      .to('.badge',{opacity:1,duration:.3},'-=.1')
+      .to('.receipt .card',{opacity:1,y:0,filter:'blur(0px)',duration:.4,stagger:.14},'-=.05')
+      .to('.grounding',{opacity:1,duration:.35},'-=.1')
+      .to('.risk',{opacity:1,duration:.4},'-=.15')
+      .to('.act',{opacity:1,duration:.3},'-=.1')
+      .to('.cred',{opacity:1,duration:.35,onStart(){document.querySelector('.badge').animate([{boxShadow:'0 0 0 0 rgba(255,107,107,.5)'},{boxShadow:'0 0 0 8px rgba(255,107,107,0)'}],{duration:700})}});
+    let v={n:0};gsap.to(v,{n:Math.round(d.spend_at_risk_usd/1000),duration:.8,delay:1.05,ease:'power1.out',onUpdate(){$('risk').textContent='$'+Math.round(v.n)+'K'}});
+  });
+
+  // ---- Hermes cron (Mode 02). SIMULATED — replace with real Hermes cron webhook that rewrites results.js ----
+  setTimeout(()=>{toast('<span class="cron">◷ cron</span> new asset arrived — <b>LinkedIn ad v3</b> queued <span class="tk">Hermes</span>');$('hermes').innerHTML='<span class="live"></span> Hermes · cron fired · +1';},5600);
+})();
+</script>
+</body>
+</html>

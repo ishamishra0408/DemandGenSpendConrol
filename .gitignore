@@ -1,0 +1,5 @@
+preview.png
+*.zip
+__pycache__/
+*.pyc
+.DS_Store

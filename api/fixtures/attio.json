@@ -1,0 +1,13 @@
+{
+  "note": "Attio CRM fixture — campaigns with committed spend. Powers spend_at_risk (the number the flagged asset was about to ride) and the deterministic CRM fact-check. Flat JSON here; swap for the Attio API in prod.",
+  "campaigns": [
+    { "id":"cmp_q3_webinar", "name":"Q3 webinar landing page", "committed_spend_usd":180000, "status":"scheduled", "channel":"paid + email" },
+    { "id":"cmp_li_ads",     "name":"LinkedIn ad flight",       "committed_spend_usd":95000,  "status":"scheduled", "channel":"paid social" }
+  ],
+  "assets": [
+    { "id":"a_101", "campaign":"cmp_q3_webinar", "type":"landing_page",
+      "text":"…the only platform delivering 9-nines uptime for regulated data centers." },
+    { "id":"a_102", "campaign":"cmp_li_ads", "type":"ad_copy",
+      "text":"Compliance-ready infrastructure, trusted by modern enterprises across every region." }
+  ]
+}

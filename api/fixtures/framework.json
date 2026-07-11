@@ -1,0 +1,10 @@
+{
+  "version": "v4",
+  "note": "Devika's global positioning/messaging framework (the pinned D). Source of truth for the deterministic evaluator. Lives in Memory Store in prod; flat JSON here.",
+  "pillars": [
+    { "name": "Reliability",  "approved_claims": ["six-nines availability", "always-on infrastructure", "certified for regulated workloads"] },
+    { "name": "Performance",  "approved_claims": ["sub-millisecond latency", "consistent latency at scale"] },
+    { "name": "Data primacy", "approved_claims": ["AI-ready data", "unified data plane"] }
+  ],
+  "icp": ["bank data centers", "hospital data centers", "government data centers"]
+}
